@@ -3,447 +3,525 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="水源查詢" />
   <title>水源查詢系統</title>
+
+  <!-- 桌面 App 圖示（Android 與 iPhone） -->
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+
+  <!-- Leaflet 街道地圖套件 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
+      --bg: #0b0f19;
+      --surface: #151c2c;
+      --surface-2: #1e293b;
+      --border: #2e3b52;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --primary: #ef4444;
       --accent: #38bdf8;
-      --warn: #f59e0b;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --radius: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      overflow: hidden;
-    }
-    #app { display: flex; flex-direction: column; height: 100dvh; }
-
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      z-index: 1000;
-    }
-    .brand h1 { font-size: 16px; font-weight: 700; line-height: 1.25; }
-    .brand p { font-size: 11px; color: var(--muted); }
-    .badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-    .badge.offline { color: var(--warn); border-color: var(--warn); }
-
-    .controls {
-      background: var(--panel);
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
+      line-height: 1.45;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      z-index: 999;
     }
-    .search-row { display: flex; gap: 6px; }
-    select, input {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 14px;
-      outline: none;
-    }
-    select { width: 108px; flex-shrink: 0; }
-    input { flex: 1; min-width: 0; }
-    select:focus, input:focus { border-color: var(--accent); }
-    .btn {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 0 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn.secondary { background: #334155; color: var(--text); }
 
-    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      user-select: none;
-    }
-    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-
-    #searchResults {
-      max-height: 220px;
-      overflow-y: auto;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: none;
-    }
-    .result-item {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--panel);
-      font-size: 13px;
-      cursor: pointer;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
-    .result-item:last-child { border-bottom: none; }
-    .result-item:hover { background: var(--panel); }
-    .result-tag { font-size: 11px; color: var(--accent); flex-shrink: 0; }
 
-    #mapWrap { position: relative; flex: 1; width: 100%; }
-    #map { width: 100%; height: 100%; background: #111827; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .unit-logo { width: 34px; height: 34px; border-radius: 8px; object-fit: contain; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
 
-    #toast {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      z-index: 1001;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s;
-      white-space: nowrap;
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill {
+      font-size: 0.76rem; font-weight: 700; padding: 5px 9px;
+      border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--muted);
     }
-    #toast.show { opacity: 1; }
-
-    #capHint {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid var(--warn);
-      color: var(--warn);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      z-index: 1000;
-      display: none;
-      pointer-events: none;
+    .btn-pack {
+      background: var(--surface-2); color: var(--accent);
+      border: 1px solid #0284c7; border-radius: 999px;
+      padding: 6px 11px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
 
-    #nearestDrawer {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: rgba(30, 41, 59, 0.96);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      z-index: 1000;
-      display: none;
-      max-height: 36vh;
-      overflow-y: auto;
+    main {
+      flex: 1; width: 100%; max-width: 680px; margin: 0 auto;
+      padding: 14px; display: flex; flex-direction: column; gap: 14px;
     }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
-    .near-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      gap: 8px;
+
+    .btn-gps {
+      width: 100%; padding: 15px; border: none; border-radius: var(--radius);
+      background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff;
+      font-size: 1.12rem; font-weight: 800; letter-spacing: 1px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
     }
-    .nav-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-      padding: 3px 8px;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      flex-shrink: 0;
+    .btn-gps:active { transform: scale(0.98); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+    }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 0.94rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--accent); }
+
+    .panel { display: none; flex-direction: column; gap: 10px; }
+    .panel.active { display: flex; }
+    .row { display: flex; gap: 8px; }
+
+    select, input[type="text"] {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 1rem; outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent); }
+
+    .btn-search {
+      padding: 12px 16px; border: none; border-radius: 10px;
+      background: #0284c7; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .hint { font-size: 0.82rem; color: var(--muted); }
+
+    .candidates { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .cand-item {
+      text-align: left; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.94rem; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cand-item span.li { font-size: 0.8rem; color: var(--muted); }
+
+    .status-bar {
+      padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
+      border-left: 4px solid var(--accent); font-size: 0.9rem; display: none;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.error { border-left-color: var(--primary); color: #fecaca; }
+    .status-bar.warn { border-left-color: var(--amber); color: #fde68a; }
+
+    /* 地圖區塊 */
+    .map-wrap { display: none; flex-direction: column; gap: 8px; }
+    .map-wrap.show { display: flex; }
+    #map {
+      width: 100%; height: 320px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: #111827; z-index: 1;
+    }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--muted); padding: 0 2px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .h-pin {
+      width: 26px; height: 26px; border-radius: 50%; color: #fff;
+      font-weight: 900; font-size: 12px; display: flex; align-items: center;
+      justify-content: center; border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .pin-above { background: #dc2626; }
+    .pin-dual { background: #d97706; }
+    .pin-under { background: #0284c7; }
+
+    .center-pin {
+      width: 18px; height: 18px; border-radius: 50%; background: #22c55e;
+      border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+    }
+
+    .popup-box { font-family: inherit; min-width: 190px; color: #0f172a; }
+    .popup-box strong { font-size: 0.95rem; }
+    .popup-meta { font-size: 0.82rem; color: #475569; margin: 4px 0 8px; }
+    .popup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .popup-btns a {
+      text-decoration: none; text-align: center; padding: 6px;
+      border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: #fff;
+    }
+    .popup-btns a.nav { background: #1d4ed8; }
+    .popup-btns a.pano { background: #334155; }
+
+    /* 清單 */
+    .result-header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; gap: 8px; }
+    .result-title { font-size: 0.98rem; font-weight: 800; color: var(--accent); }
+    .result-meta { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+
+    .hydrant-list { display: flex; flex-direction: column; gap: 10px; }
+    .hydrant-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px;
+      display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    }
+    .hydrant-card:active { border-color: var(--accent); }
+    .h-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .h-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .h-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rank { font-size: 0.8rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+    .type-badge { font-size: 0.84rem; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+    .type-above { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+    .type-above-dual { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.55); }
+    .type-under { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+
+    .h-road { font-size: 1.03rem; font-weight: 700; word-break: break-all; }
+    .h-id { font-size: 0.78rem; color: var(--muted); }
+    .h-right { text-align: right; flex-shrink: 0; }
+    .h-dist { font-size: 1.4rem; font-weight: 900; color: var(--green); line-height: 1.1; }
+    .h-dist small { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-left: 2px; }
+    .h-dir {
+      margin-top: 4px; display: inline-block; font-size: 0.84rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
+    }
+
+    .h-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .act-btn {
+      text-decoration: none; text-align: center; padding: 10px 8px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .act-nav { background: #1d4ed8; color: #fff; }
+    .act-pano { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      z-index: 2000; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; max-height: 88dvh;
+      background: var(--surface); border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h2 { margin: 0; font-size: 1.05rem; }
+    .btn-close {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer;
+    }
+    .modal-body { padding: 14px 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .guide-banner {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .guide-banner img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+    .guide-step {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .guide-step-title { font-size: 0.96rem; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .guide-num {
+      width: 22px; height: 22px; border-radius: 50%; background: #0284c7; color: #fff;
+      font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .guide-step p { margin: 0; font-size: 0.88rem; }
+    .guide-step ul { margin: 0; padding-left: 18px; font-size: 0.84rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    .guide-action {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .guide-action.green { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #86efac; }
+    .btn-guide-done {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: #0284c7; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+
+    .pack-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-tool {
+      padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-tool.primary { background: #0284c7; border-color: #0284c7; }
+    .progress-wrap { display: none; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--accent); }
+    .progress-bar { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.2s; }
+
+    .dist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dist-chip {
+      padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .dist-chip.cached { border-color: var(--green); background: rgba(34, 197, 94, 0.12); color: var(--text); }
+    .dist-chip small { font-size: 0.72rem; font-weight: 600; }
+
+    footer {
+      text-align: center; padding: 16px 14px 26px; font-size: 0.82rem; color: var(--muted);
+      border-top: 1px solid var(--border); margin-top: 16px;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--accent);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline;
     }
   </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <div class="brand">
-      <h1 id="appTitle">水源查詢系統</h1>
-      <p id="appSubtitle">系統初始化中...</p>
-    </div>
-    <div class="badges">
-      <span id="netBadge" class="badge">線上</span>
-      <span id="counterBadge" class="badge">全國累計 --</span>
-    </div>
-  </header>
 
-  <section class="controls" id="controlsBar">
-    <div class="search-row">
-      <select id="districtSelect" aria-label="選擇行政區"></select>
-      <input id="searchInput" type="search" placeholder="輸入門牌路巷弄號或消防栓編號..." autocomplete="off" />
-      <button id="gpsBtn" class="btn secondary" title="取得目前位置並顯示最近 5 支水源">定位</button>
+<header>
+  <div class="brand">
+    <img class="unit-logo" src="./assets/unit-logo.png" alt="單位圖示" onerror="this.style.display='none'" />
+    <div class="brand-text">
+      <span id="brandTitle" class="brand-title">水源查詢系統</span>
+      <span id="brandSub" class="brand-sub">消防栓極速定位系統</span>
     </div>
-    <div class="filter-row" id="typeFilters">
-      <span class="chip active" data-type="0"><i class="dot" style="background:#ef4444"></i>地上單口 (0)</span>
-      <span class="chip active" data-type="1"><i class="dot" style="background:#f97316"></i>地上雙口 (1)</span>
-      <span class="chip active" data-type="2"><i class="dot" style="background:#38bdf8"></i>地下單口 (2)</span>
-      <span class="chip active" data-type="3"><i class="dot" style="background:#6366f1"></i>地下雙口 (3)</span>
-      <span class="chip active" data-type="4"><i class="dot" style="background:#10b981"></i>蓄水池/其他 (4)</span>
+  </div>
+  <div class="header-actions">
+    <span id="dbCount" class="pill">載入中...</span>
+    <button id="openPackBtn" class="btn-pack" type="button">轄區門牌包</button>
+  </div>
+</header>
+
+<main>
+  <button id="gpsBtn" class="btn-gps" type="button">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+      <circle cx="12" cy="12" r="8"></circle>
+    </svg>
+    一鍵手機 GPS 定位查詢
+  </button>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="addr" type="button">門牌查詢</button>
+      <button class="tab-btn" data-tab="coord" type="button">經緯度座標</button>
     </div>
-    <div id="searchResults"></div>
+
+    <div id="panel-addr" class="panel active">
+      <div class="row">
+        <select id="districtSelect" aria-label="選擇行政區" style="flex: 0 0 38%;"></select>
+        <input id="addrInput" type="text" placeholder="輸入路街巷弄與門牌號碼，例：文化路一段120號" autocomplete="off" />
+      </div>
+      <button id="addrSearchBtn" class="btn-search" type="button">查詢門牌周邊水源</button>
+      <div class="hint">支援自動辨識行政區、語音/常見錯字自動修正與國字數字轉換。</div>
+      <div id="addrCandidates" class="candidates"></div>
+    </div>
+
+    <div id="panel-coord" class="panel">
+      <input id="coordInput" type="text" placeholder="貼上座標，例：25.0330, 121.5170" autocomplete="off" />
+      <button id="coordSearchBtn" class="btn-search" type="button">查詢座標周邊水源</button>
+      <div class="hint">支援「緯度, 經度」、空白分隔或含座標的 Google Maps 連結。</div>
+    </div>
   </section>
 
-  <main id="mapWrap">
+  <div id="statusBar" class="status-bar"></div>
+
+  <!-- 內嵌街道地圖 -->
+  <section id="mapWrap" class="map-wrap">
     <div id="map"></div>
-    <div id="capHint"></div>
-    <div id="toast"></div>
-    <div id="nearestDrawer">
-      <div class="drawer-head">
-        <span id="drawerTitle">最近水源清單</span>
-        <button class="btn secondary" style="padding:2px 8px;font-size:11px" onclick="document.getElementById('nearestDrawer').style.display='none'">關閉</button>
-      </div>
-      <div id="nearestList"></div>
+    <div class="map-legend">
+      <span class="leg-item"><span class="leg-dot" style="background:#22c55e"></span>查詢點</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span>地上單口</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span>地上雙口</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#0284c7"></span>地下式</span>
+      <span class="leg-item" style="margin-left:auto;">點擊下方卡片可連動地圖</span>
     </div>
-  </main>
+  </section>
+
+  <div id="resultHeader" class="result-header" style="display:none;">
+    <div id="resultTitle" class="result-title"></div>
+    <div id="resultMeta" class="result-meta"></div>
+  </div>
+
+  <section id="hydrantList" class="hydrant-list"></section>
+</main>
+
+<footer>
+  <span>系統設計 BY 保舜</span>
+  <span>|</span>
+  <span>全體累計查詢：<strong id="globalQueryCount">--</strong> 次</span>
+  <span>|</span>
+  <button id="openGuideBtn" class="link-btn" type="button">使用說明</button>
+</footer>
+
+<!-- 首次開啟引導視窗 -->
+<div id="guideModal" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="首次使用快速設定">
+    <div class="modal-head">
+      <h2>首次使用快速設定（3 步驟）</h2>
+      <button id="closeGuideBtn" class="btn-close" type="button">略過</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-banner">
+        <img src="./assets/unit-logo.png" alt="單位圖示" onerror="this.style.display='none'" />
+        <div>
+          <div id="guideTitle" style="font-weight:800;font-size:0.98rem;">水源查詢系統</div>
+          <div style="font-size:0.8rem;color:var(--muted);">系統設計 BY 保舜</div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-step-title"><span class="guide-num">1</span>加到手機主畫面（變成獨立 App）</div>
+        <ul>
+          <li><strong>iPhone (Safari)</strong>：點選下方「分享」圖示 →「<strong>加入主畫面</strong>」。</li>
+          <li><strong>Android (Chrome)</strong>：點選右上角「⋮」→「<strong>安裝應用程式</strong>」。</li>
+        </ul>
+        <button id="pwaInstallBtn" class="guide-action green" type="button" style="display:none;">一鍵安裝到手機主畫面</button>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-step-title"><span class="guide-num">2</span>開啟 GPS 定位授權</div>
+        <p>首次定位時手機會跳出權限視窗，請點選「<strong>允許</strong>」，之後執勤即可一鍵秒查。</p>
+        <button id="guideGpsBtn" class="guide-action" type="button">立即測試並授權 GPS</button>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-step-title"><span class="guide-num">3</span>下載轄區門牌包</div>
+        <p>消防栓主資料已自動快取，可預先下載常駐轄區門牌加速查詢。</p>
+        <button id="guidePackBtn" class="guide-action" type="button">前往下載轄區門牌包</button>
+      </div>
+
+      <button id="guideDoneBtn" class="btn-guide-done" type="button">開始使用（之後不再自動顯示）</button>
+    </div>
+  </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<!-- 轄區門牌包彈窗 -->
+<div id="packModal" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="轄區門牌包管理">
+    <div class="modal-head">
+      <h2 id="packModalTitle">轄區門牌包</h2>
+      <button id="closePackBtn" class="btn-close" type="button">關閉</button>
+    </div>
+    <div class="modal-body">
+      <div class="hint">點擊行政區預先快取門牌資料（再次點擊已下載區可刪除）。</div>
+      <div class="pack-tools">
+        <button id="downloadAllBtn" class="btn-tool primary" type="button">下載全部轄區</button>
+        <button id="refreshHydrantsBtn" class="btn-tool" type="button">更新消防栓圖資</button>
+      </div>
+      <div id="packProgress" class="progress-wrap">
+        <span id="packProgressText">準備中...</span>
+        <div class="progress-bar"><div id="packProgressFill" class="progress-fill"></div></div>
+      </div>
+      <div id="distGrid" class="dist-grid"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
-  const TYPE_META = {
-    "0": { label: "地上單口", color: "#ef4444" },
-    "1": { label: "地上雙口", color: "#f97316" },
-    "2": { label: "地下單口", color: "#38bdf8" },
-    "3": { label: "地下雙口", color: "#6366f1" },
-    "4": { label: "蓄水池/其他", color: "#10b981" }
+  'use strict';
+
+  const CORE_CACHE = 'hydrant-map-core-v6';
+  const ADDR_CACHE = 'hydrant-addr-v2';
+  const GUIDE_KEY = 'hydrantGuideSeen_v1';
+  const DEFAULT_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec';
+  const SEARCH_RADIUS_M = 500;
+  const MAX_RESULTS = 13;
+
+  const HYDRANT_TYPES = {
+    '0': { label: '地上式(單口)', cls: 'type-above', pin: 'pin-above' },
+    '1': { label: '地上打倒安全式(單口)', cls: 'type-above', pin: 'pin-above' },
+    '2': { label: '地上式(雙口)', cls: 'type-above-dual', pin: 'pin-dual' },
+    '3': { label: '地上打倒安全式(雙口)', cls: 'type-above-dual', pin: 'pin-dual' },
+    '4': { label: '地下式(單口)', cls: 'type-under', pin: 'pin-under' },
+    '5': { label: '地下式(雙口)', cls: 'type-under', pin: 'pin-under' }
+  };
+
+  const COMPASS_8 = [
+    { name: '北', arrow: '↑' }, { name: '東北', arrow: '↗' },
+    { name: '東', arrow: '→' }, { name: '東南', arrow: '↘' },
+    { name: '南', arrow: '↓' }, { name: '西南', arrow: '↙' },
+    { name: '西', arrow: '←' }, { name: '西北', arrow: '↖' }
+  ];
+
+  const CHAR_VARIANT_MAP = {
+    '臺': '台', '裡': '里', '峯': '峰', '羣': '群', '邨': '村', '舘': '館', '庄': '莊'
+  };
+
+  const FUZZY_CHAR_MAP = {
+    '坔': '地', '汫': '井', '埤': '碑', '崙': '倫', '寮': '僚', '厝': '錯', '塩': '鹽'
   };
 
   let CONFIG = {
-    city: "臺南市",
-    title: "水源查詢系統",
-    subtitle: "",
-    defaultCenter: [23.5, 121.0],
-    defaultDistrict: "",
+    city: '雙北',
+    title: '雙北水源查詢',
+    subtitle: '消防栓極速定位系統',
+    defaultCenter: [25.033, 121.517],
+    defaultDistrict: '板橋區',
     districts: [],
-    counterUrl: "https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec",
+    counterUrl: DEFAULT_COUNTER_URL,
     typoPhraseMap: []
   };
 
-  let map, canvasRenderer, nlscLayer, osmLayer, activeBaseLayer, hydrantLayerGroup, targetMarker;
-  let allHydrants = []; // [[id, lat, lng, type, addr], ...]
-  let currentMatches = [];
-  const addrCache = new Map();
-  const MAX_ADDR_CACHE_DISTRICTS = 6;
-  const activeTypes = new Set(["0", "1", "2", "3", "4"]);
-
-  let nlscFailCount = 0;
-  let nlscFailTimer = null;
-  let renderRafId = null;
-
-  const $ = (id) => document.getElementById(id);
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
+  function globalCountCacheKey() {
+    return `hydrantGlobalCountCache_${CONFIG.city || 'default'}`;
   }
 
-  function resolveTypeKey(rawType) {
-    const t = String(rawType ?? "").trim();
-    return TYPE_META[t] ? t : "4";
+  function lastDistrictKey() {
+    return `lastDistrict_${CONFIG.city || 'default'}`;
   }
 
-  function showToast(msg, ms = 2500) {
-    const el = $("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove("show"), ms);
+  function toHalfWidth(str) {
+    return String(str || '')
+      .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/\u3000/g, ' ');
   }
 
-  function updateOnlineBadge() {
-    const b = $("netBadge");
-    if (navigator.onLine) {
-      b.textContent = "線上";
-      b.classList.remove("offline");
-    } else {
-      b.textContent = "離線快取";
-      b.classList.add("offline");
-    }
-  }
-
-  // 全國共用計數器（必帶 &city=<縣市名稱>）
-  async function syncCounter(shouldIncrement = false) {
-    if (!CONFIG.counterUrl) return;
-    try {
-      const action = shouldIncrement ? "hit" : "get";
-      const url = `${CONFIG.counterUrl}?action=${action}&city=${encodeURIComponent(CONFIG.city)}&_t=${Date.now()}`;
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      const total = data.total ?? data.count ?? data.nationalTotal;
-      if (total !== undefined && total !== null) {
-        $("counterBadge").textContent = `全國累計 ${Number(total).toLocaleString()}`;
+  function chineseNumToArabic(str) {
+    const numMap = { '零': 0, '〇': 0, '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+    return str.replace(/([零〇一二兩三四五六七八九十百]+)(?=[路街段巷弄號樓鄰])/g, (match) => {
+      if (/^[零〇一二兩三四五六七八九]+$/.test(match)) {
+        return match.split('').map((c) => numMap[c]).join('');
       }
-    } catch (_) {}
-  }
-
-  // 地圖初始化：國土測繪電子地圖 + OpenStreetMap 自動備援
-  function initMap() {
-    map = L.map("map", {
-      center: CONFIG.defaultCenter,
-      zoom: 16,
-      preferCanvas: true,
-      zoomControl: false
+      let total = 0, current = 0;
+      for (const ch of match) {
+        if (ch === '百') { total += (current || 1) * 100; current = 0; }
+        else if (ch === '十') { total += (current || 1) * 10; current = 0; }
+        else if (numMap[ch] !== undefined) { current = numMap[ch]; }
+      }
+      return String(total + current);
     });
-    L.control.zoom({ position: "topright" }).addTo(map);
-
-    nlscLayer = L.tileLayer(
-      "https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",
-      { attribution: "© 國土測繪中心", maxZoom: 19 }
-    );
-    osmLayer = L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      { attribution: "© OpenStreetMap contributors", maxZoom: 19 }
-    );
-
-    nlscLayer.on("tileerror", () => {
-      nlscFailCount++;
-      clearTimeout(nlscFailTimer);
-      nlscFailTimer = setTimeout(() => { nlscFailCount = 0; }, 3500);
-      if (nlscFailCount >= 4 && activeBaseLayer === nlscLayer) {
-        map.removeLayer(nlscLayer);
-        osmLayer.addTo(map);
-        activeBaseLayer = osmLayer;
-        showToast("國土測繪圖資異常，已自動切換 OpenStreetMap 備援底圖", 3500);
-      }
-    });
-
-    nlscLayer.addTo(map);
-    activeBaseLayer = nlscLayer;
-
-    L.control.layers(
-      { "國土測繪電子地圖": nlscLayer, "OpenStreetMap (備援)": osmLayer },
-      null,
-      { position: "topright" }
-    ).addTo(map);
-
-    map.on("baselayerchange", (e) => { activeBaseLayer = e.layer; });
-
-    canvasRenderer = L.canvas({ padding: 0.35 });
-    hydrantLayerGroup = L.layerGroup().addTo(map);
-    map.on("moveend zoomend", scheduleViewportRender);
   }
 
-  // 視口裁剪＋數量上限保護
-  function scheduleViewportRender() {
-    if (renderRafId) cancelAnimationFrame(renderRafId);
-    renderRafId = requestAnimationFrame(renderViewportMarkers);
-  }
-
-  function renderViewportMarkers() {
-    if (!map || !allHydrants.length) return;
-    const zoom = map.getZoom();
-    hydrantLayerGroup.clearLayers();
-
-    const bounds = map.getBounds().pad(0.12);
-    const maxDraw = zoom >= 16 ? 1800 : (zoom >= 14 ? 800 : 300);
-    const radius = zoom >= 17 ? 8 : (zoom >= 15 ? 6 : 4);
-    let drawn = 0;
-    let overflow = false;
-
-    for (let i = 0; i < allHydrants.length; i++) {
-      const h = allHydrants[i];
-      const lat = h[1], lng = h[2];
-      const typeKey = resolveTypeKey(h[3]);
-      if (!activeTypes.has(typeKey)) continue;
-      if (!bounds.contains([lat, lng])) continue;
-
-      if (drawn >= maxDraw) {
-        overflow = true;
-        break;
-      }
-
-      const meta = TYPE_META[typeKey];
-      const marker = L.circleMarker([lat, lng], {
-        renderer: canvasRenderer,
-        radius,
-        fillColor: meta.color,
-        color: "#ffffff",
-        weight: zoom >= 16 ? 1.4 : 0.8,
-        fillOpacity: 0.92
-      });
-
-      marker.bindPopup(
-        `<div style="color:#0f172a;font-size:13px;line-height:1.5">
-          <strong>編號：${escapeHtml(h[0])}</strong><br/>
-          型式：${meta.label} (${escapeHtml(h[3])})<br/>
-          位置：${escapeHtml(h[4] || "無門牌資料")}<br/>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener" style="color:#0284c7;font-weight:700">Google 地圖導航 →</a>
-        </div>`
-      );
-      hydrantLayerGroup.addLayer(marker);
-      drawn++;
-    }
-
-    const capEl = $("capHint");
-    if (overflow) {
-      capEl.textContent = `目前視區點位密集，僅繪製前 ${maxDraw} 支，請放大檢視完整水源`;
-      capEl.style.display = "block";
-    } else {
-      capEl.style.display = "none";
-    }
-  }
-
-  // 雙格式相容（陣列 [["錯","正"]] 或物件 {"錯":"正"}）+ NFKC 半形 + 台->臺
-  function normalizeQuery(q) {
-    let s = String(q || "").normalize("NFKC").replace(/\s+/g, "").replace(/台/g, "臺");
+  function applyTypoMap(str) {
+    let s = str;
     const mapData = CONFIG.typoPhraseMap;
     if (!mapData) return s;
-
     if (Array.isArray(mapData)) {
       for (const pair of mapData) {
         if (Array.isArray(pair) && pair.length >= 2 && pair[0]) {
           s = s.split(pair[0]).join(pair[1]);
         }
       }
-    } else if (typeof mapData === "object") {
+    } else if (typeof mapData === 'object') {
       for (const [wrong, right] of Object.entries(mapData)) {
         if (wrong) s = s.split(wrong).join(right);
       }
@@ -451,229 +529,758 @@
     return s;
   }
 
-  async function loadDistrictAddresses(district) {
-    if (!district) return [];
-    if (addrCache.has(district)) return addrCache.get(district);
+  function correctAddress(rawInput) {
+    if (!rawInput || typeof rawInput !== 'string') return '';
+    let addr = toHalfWidth(rawInput).trim();
+    addr = addr.replace(/(\d+)\s+(\d+號)/g, '$1之$2');
+    addr = addr.replace(/\s+/g, '');
+    addr = addr.replace(/(\d+)[-－—~～附](\d+)/g, '$1之$2');
+    addr = addr.replace(/[臺裡峯羣邨舘庄]/g, (ch) => CHAR_VARIANT_MAP[ch] || ch);
+    addr = applyTypoMap(addr);
+    return addr;
+  }
+
+  function buildSearchKeys(rawInput) {
+    const corrected = correctAddress(rawInput);
+    const base = chineseNumToArabic(corrected).replace(/^(?:台|臺)(?:北|中|南|東)市/, '');
+    const fuzzyBase = base.replace(/[坔汫埤崙寮厝塩]/g, (ch) => FUZZY_CHAR_MAP[ch] || ch);
+    const compactKey = fuzzyBase
+      .replace(/\d+鄰/g, '')
+      .replace(/里/g, '')
+      .replace(/([\u4e00-\u9fa5]{2,4})\1/g, '$1');
+    return { corrected, fullKey: fuzzyBase, compactKey };
+  }
+
+  let hydrants = [];
+  let deferredInstallPrompt = null;
+  let lastHitSentAt = 0;
+  const addrIndexMemory = new Map();
+
+  let map = null;
+  let mapLayerGroup = null;
+  let hydrantMarkers = [];
+
+  const $ = (id) => document.getElementById(id);
+  const dbCount = $('dbCount');
+  const globalQueryCountEl = $('globalQueryCount');
+  const statusBar = $('statusBar');
+  const mapWrap = $('mapWrap');
+  const resultHeader = $('resultHeader');
+  const resultTitle = $('resultTitle');
+  const resultMeta = $('resultMeta');
+  const hydrantList = $('hydrantList');
+  const districtSelect = $('districtSelect');
+  const addrInput = $('addrInput');
+  const addrCandidates = $('addrCandidates');
+  const coordInput = $('coordInput');
+  const packModal = $('packModal');
+  const distGrid = $('distGrid');
+  const guideModal = $('guideModal');
+  const pwaInstallBtn = $('pwaInstallBtn');
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  async function init() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
     try {
-      const res = await fetch(`./data/addr/${encodeURIComponent(district)}.json`);
-      if (!res.ok) return [];
+      const cfgRes = await fetch('./config.json', { cache: 'no-store' });
+      if (cfgRes.ok) {
+        const loaded = await cfgRes.json();
+        CONFIG = { ...CONFIG, ...loaded };
+      }
+    } catch (_) {}
+
+    applyConfigToUI();
+    initInstallPrompt();
+    bindEvents();
+    loadHydrants(false);
+
+    renderGlobalQueryCount(getCachedGlobalCount());
+    syncGlobalQueryCount(false);
+
+    if (!localStorage.getItem(GUIDE_KEY)) {
+      guideModal.classList.add('open');
+    }
+  }
+
+  function applyConfigToUI() {
+    document.title = CONFIG.title || '水源查詢系統';
+    $('brandTitle').textContent = CONFIG.title || '水源查詢系統';
+    $('brandSub').textContent = CONFIG.subtitle || '消防栓極速定位系統';
+    $('guideTitle').textContent = CONFIG.title || '水源查詢系統';
+    $('packModalTitle').textContent = `轄區門牌包（${CONFIG.city || ''} ${CONFIG.districts.length} 區）`;
+    $('downloadAllBtn').textContent = `下載全部 ${CONFIG.districts.length} 區`;
+
+    const saved = localStorage.getItem(lastDistrictKey());
+    const initialDist = (saved && CONFIG.districts.includes(saved))
+      ? saved
+      : (CONFIG.defaultDistrict && CONFIG.districts.includes(CONFIG.defaultDistrict)
+          ? CONFIG.defaultDistrict
+          : (CONFIG.districts[0] || ''));
+
+    districtSelect.innerHTML = (CONFIG.districts || [])
+      .map((d) => `<option value="${escapeHtml(d)}"${d === initialDist ? ' selected' : ''}>${escapeHtml(d)}</option>`)
+      .join('');
+    districtSelect.addEventListener('change', () => {
+      localStorage.setItem(lastDistrictKey(), districtSelect.value);
+      addrCandidates.innerHTML = '';
+    });
+  }
+
+  function getCachedGlobalCount() {
+    const raw = localStorage.getItem(globalCountCacheKey());
+    if (raw === null) return null;
+    const num = Number(raw);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+
+  function renderGlobalQueryCount(count) {
+    if (!globalQueryCountEl) return;
+    if (typeof count === 'number' && Number.isFinite(count)) {
+      globalQueryCountEl.textContent = Math.floor(count).toLocaleString();
+    } else {
+      globalQueryCountEl.textContent = '--';
+    }
+  }
+
+  async function syncGlobalQueryCount(shouldIncrement = false) {
+    if (shouldIncrement) {
+      const now = Date.now();
+      if (now - lastHitSentAt < 3000) return;
+      lastHitSentAt = now;
+    }
+
+    const cached = getCachedGlobalCount();
+    if (cached !== null) {
+      renderGlobalQueryCount(cached + (shouldIncrement ? 1 : 0));
+    }
+
+    const counterUrl = CONFIG.counterUrl || DEFAULT_COUNTER_URL;
+    if (!counterUrl) return;
+
+    try {
+      const endpoint = `${counterUrl}?action=${shouldIncrement ? 'hit' : 'get'}&city=${encodeURIComponent(CONFIG.city || '')}&_t=${Date.now()}`;
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) return;
       const data = await res.json();
-      if (addrCache.size >= MAX_ADDR_CACHE_DISTRICTS) {
-        const oldestKey = addrCache.keys().next().value;
-        addrCache.delete(oldestKey);
+      const total = data.total ?? data.count ?? data.nationalTotal;
+      if ((data.ok || total !== undefined) && typeof total === 'number') {
+        localStorage.setItem(globalCountCacheKey(), String(total));
+        renderGlobalQueryCount(total);
       }
-      addrCache.set(district, data);
-      return data;
-    } catch (_) {
-      return [];
-    }
+    } catch (_) {}
   }
 
-  function haversineMeters(lat1, lon1, lat2, lon2) {
-    const R = 6371000;
-    const rad = (d) => d * Math.PI / 180;
-    const dLat = rad(lat2 - lat1);
-    const dLon = rad(lon2 - lon1);
-    const a = Math.sin(dLat / 2) ** 2 +
-              Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(a));
+  function initMap() {
+    if (map || typeof L === 'undefined') return;
+    const center = Array.isArray(CONFIG.defaultCenter) && CONFIG.defaultCenter.length === 2
+      ? CONFIG.defaultCenter
+      : [25.033, 121.517];
+
+    const nlscEmap = L.tileLayer(
+      'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',
+      { attribution: '© 國土測繪中心', maxZoom: 19 }
+    );
+    const osmFallback = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { attribution: '© OpenStreetMap contributors', maxZoom: 19 }
+    );
+    const nlscPhoto = L.tileLayer(
+      'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}',
+      { attribution: '© 國土測繪中心正射影像', maxZoom: 19 }
+    );
+
+    map = L.map('map', { center, zoom: 16, layers: [nlscEmap] });
+    L.control.layers(
+      { '臺灣通用地圖': nlscEmap, 'OpenStreetMap': osmFallback, '衛星影像': nlscPhoto },
+      null,
+      { position: 'topright' }
+    ).addTo(map);
+    mapLayerGroup = L.layerGroup().addTo(map);
   }
 
-  function showNearestHydrants(lat, lng, title) {
-    const candidates = [];
-    for (let i = 0; i < allHydrants.length; i++) {
-      const h = allHydrants[i];
-      const typeKey = resolveTypeKey(h[3]);
-      if (!activeTypes.has(typeKey)) continue;
-      if (Math.abs(h[1] - lat) > 0.025 || Math.abs(h[2] - lng) > 0.025) continue;
-      candidates.push({ h, typeKey, dist: haversineMeters(lat, lng, h[1], h[2]) });
-    }
-    candidates.sort((a, b) => a.dist - b.dist);
-    const top5 = candidates.slice(0, 5);
-
-    $("drawerTitle").textContent = title;
-    $("nearestList").innerHTML = top5.length
-      ? top5.map(({ h, typeKey, dist }) => {
-          const meta = TYPE_META[typeKey];
-          return `<div class="near-row">
-            <div>
-              <strong>${escapeHtml(h[0])}</strong>・${meta.label}・<span style="color:#38bdf8">${Math.round(dist)}m</span><br/>
-              <span style="color:#94a3b8">${escapeHtml(h[4] || "無門牌資料")}</span>
-            </div>
-            <a class="nav-link" href="https://www.google.com/maps/dir/?api=1&destination=${h[1]},${h[2]}" target="_blank" rel="noopener">導航</a>
-          </div>`;
-        }).join("")
-      : `<div class="near-row">方圓 2.5 公里內無符合篩選條件之水源</div>`;
-
-    $("nearestDrawer").style.display = "block";
-  }
-
-  function focusLocation(lat, lng, label) {
-    if (targetMarker) map.removeLayer(targetMarker);
-    targetMarker = L.marker([lat, lng]).addTo(map).bindPopup(`<strong>${escapeHtml(label)}</strong>`).openPopup();
-    map.setView([lat, lng], 18);
-    showNearestHydrants(lat, lng, `最近水源（${label}）`);
-    syncCounter(true);
-  }
-
-  let searchTimer = null;
-  function onSearchInput() {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(async () => {
-      const q = normalizeQuery($("searchInput").value);
-      const box = $("searchResults");
-      if (!q) {
-        currentMatches = [];
-        box.style.display = "none";
-        box.innerHTML = "";
-        return;
-      }
-
-      // 若輸入內容開頭包含行政區（例如「板橋區文化路」），自動辨識對應行政區並拆出路名
-      let targetDist = $("districtSelect").value;
-      let roadQuery = q;
-      for (const d of (CONFIG.districts || [])) {
-        if (q.startsWith(d) && q.length > d.length) {
-          targetDist = d;
-          roadQuery = q.slice(d.length);
-          if ($("districtSelect").value !== d) $("districtSelect").value = d;
-          break;
-        }
-      }
-
-      const addrs = await loadDistrictAddresses(targetDist);
-      const matches = [];
-
-      for (let i = 0; i < addrs.length && matches.length < 35; i++) {
-        if (addrs[i][0].includes(roadQuery)) {
-          matches.push({ label: `${targetDist}${addrs[i][0]}`, tag: "門牌", lat: addrs[i][1], lng: addrs[i][2] });
-        }
-      }
-      for (let i = 0; i < allHydrants.length && matches.length < 50; i++) {
-        const h = allHydrants[i];
-        if (h[0].includes(q) || (h[4] && h[4].includes(q))) {
-          matches.push({
-            label: `[${h[0]}] ${h[4] || ""}`,
-            tag: TYPE_META[resolveTypeKey(h[3])].label,
-            lat: h[1],
-            lng: h[2]
-          });
-        }
-      }
-
-      currentMatches = matches;
-
-      if (!matches.length) {
-        box.innerHTML = `<div class="result-item"><span style="color:#94a3b8">查無「${escapeHtml(q)}」相關結果</span></div>`;
-      } else {
-        box.innerHTML = matches.map((m, idx) =>
-          `<div class="result-item" data-idx="${idx}">
-            <span>${escapeHtml(m.label)}</span>
-            <span class="result-tag">${escapeHtml(m.tag)}</span>
-          </div>`
-        ).join("");
-        box.querySelectorAll(".result-item").forEach((el, idx) => {
-          el.addEventListener("click", () => {
-            const item = matches[idx];
-            box.style.display = "none";
-            focusLocation(item.lat, item.lng, item.label);
-          });
-        });
-      }
-      box.style.display = "block";
-    }, 180);
-  }
-
-  async function initApp() {
-    updateOnlineBadge();
-    window.addEventListener("online", updateOnlineBadge);
-    window.addEventListener("offline", updateOnlineBadge);
-
-    try {
-      const cfgRes = await fetch("./config.json");
-      if (cfgRes.ok) CONFIG = { ...CONFIG, ...(await cfgRes.json()) };
-    } catch (_) {
-      showToast("無法讀取 config.json，暫採預設設定");
-    }
-
-    document.title = CONFIG.title;
-    $("appTitle").textContent = CONFIG.title;
-    $("appSubtitle").textContent = CONFIG.subtitle || `${CONFIG.city}消防栓與門牌查詢`;
-
-    const sel = $("districtSelect");
-    sel.innerHTML = (CONFIG.districts || [])
-      .map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
-      .join("");
-    if (CONFIG.defaultDistrict && CONFIG.districts.includes(CONFIG.defaultDistrict)) {
-      sel.value = CONFIG.defaultDistrict;
-    }
-
-    initMap();
-    syncCounter(false);
-
-    if (sel.value) loadDistrictAddresses(sel.value);
-    sel.addEventListener("change", async () => {
-      await loadDistrictAddresses(sel.value);
-      if ($("searchInput").value.trim()) onSearchInput();
+  function initInstallPrompt() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      pwaInstallBtn.style.display = 'block';
     });
-
-    $("searchInput").addEventListener("input", onSearchInput);
-    $("searchInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && currentMatches.length > 0) {
-        e.preventDefault();
-        $("searchResults").style.display = "none";
-        const first = currentMatches[0];
-        focusLocation(first.lat, first.lng, first.label);
-      }
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      pwaInstallBtn.style.display = 'none';
     });
+  }
 
-    document.addEventListener("click", (e) => {
-      if (!$("controlsBar").contains(e.target)) {
-        $("searchResults").style.display = "none";
-      }
-    });
+  function closeGuide(markSeen = true) {
+    if (markSeen) localStorage.setItem(GUIDE_KEY, '1');
+    guideModal.classList.remove('open');
+  }
 
-    $("typeFilters").querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const t = chip.dataset.type;
-        if (activeTypes.has(t)) {
-          activeTypes.delete(t);
-          chip.classList.remove("active");
-        } else {
-          activeTypes.add(t);
-          chip.classList.add("active");
-        }
-        scheduleViewportRender();
+  function detectDistrict(raw) {
+    const clean = correctAddress(raw).replace(/^(?:台|臺)(?:北|中|南|東)市/, '');
+    for (const d of (CONFIG.districts || [])) {
+      if (clean.startsWith(d)) return d;
+    }
+    return null;
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('panel-' + btn.dataset.tab).classList.add('active');
       });
     });
 
-    $("gpsBtn").addEventListener("click", () => {
-      if (!navigator.geolocation) return showToast("此裝置不支援定位功能");
-      showToast("正在定位中...");
-      navigator.geolocation.getCurrentPosition(
-        (pos) => focusLocation(pos.coords.latitude, pos.coords.longitude, "目前 GPS 位置"),
-        () => showToast("GPS 定位失敗，請確認瀏覽器定位權限"),
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+    $('gpsBtn').addEventListener('click', handleGPS);
+    $('addrSearchBtn').addEventListener('click', handleAddressSearch);
+    addrInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAddressSearch(); });
+
+    addrInput.addEventListener('input', () => {
+      const detected = detectDistrict(addrInput.value);
+      if (detected && districtSelect.value !== detected) {
+        districtSelect.value = detected;
+        localStorage.setItem(lastDistrictKey(), detected);
+        addrCandidates.innerHTML = '';
+      }
     });
 
-    try {
-      const res = await fetch("./data/hydrants.json");
-      if (res.ok) {
-        allHydrants = await res.json();
-        scheduleViewportRender();
-        showToast(`已載入 ${allHydrants.length.toLocaleString()} 支水源資料`);
-      }
-    } catch (_) {
-      showToast("水源資料載入失敗，請檢查網路或離線快取");
-    }
+    $('coordSearchBtn').addEventListener('click', handleCoordSearch);
+    coordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleCoordSearch(); });
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    $('openGuideBtn').addEventListener('click', () => guideModal.classList.add('open'));
+    $('closeGuideBtn').addEventListener('click', () => closeGuide(true));
+    $('guideDoneBtn').addEventListener('click', () => closeGuide(true));
+    guideModal.addEventListener('click', (e) => { if (e.target === guideModal) closeGuide(true); });
+
+    pwaInstallBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      pwaInstallBtn.style.display = 'none';
+    });
+
+    $('guideGpsBtn').addEventListener('click', () => { closeGuide(true); handleGPS(); });
+    $('guidePackBtn').addEventListener('click', () => { closeGuide(true); openPackModal(); });
+
+    $('openPackBtn').addEventListener('click', openPackModal);
+    $('closePackBtn').addEventListener('click', () => packModal.classList.remove('open'));
+    packModal.addEventListener('click', (e) => { if (e.target === packModal) packModal.classList.remove('open'); });
+    $('downloadAllBtn').addEventListener('click', downloadAllDistricts);
+    $('refreshHydrantsBtn').addEventListener('click', () => loadHydrants(true));
+  }
+
+  function showStatus(msg, type = 'info') {
+    statusBar.textContent = msg;
+    statusBar.className = 'status-bar show' + (type === 'error' ? ' error' : type === 'warn' ? ' warn' : '');
+  }
+
+  function hideStatus() { statusBar.className = 'status-bar'; }
+
+  async function loadHydrants(forceNetwork = false) {
+    try {
+      dbCount.textContent = '載入中...';
+      const url = './data/hydrants.json';
+      let res;
+      if (forceNetwork) {
+        res = await fetch(url, { cache: 'no-store' });
+        if (res.ok && 'caches' in window) {
+          const cache = await caches.open(CORE_CACHE);
+          await cache.put(url, res.clone());
+        }
+      } else {
+        res = await fetch(url);
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      hydrants = await res.json();
+      dbCount.textContent = `${hydrants.length.toLocaleString()} 支`;
+      if (forceNetwork) showStatus(`已更新消防栓圖資，共 ${hydrants.length.toLocaleString()} 支。`);
+    } catch (_) {
+      dbCount.textContent = '載入失敗';
+      showStatus('無法讀取 ./data/hydrants.json，請確認檔案已部署。', 'error');
     }
   }
 
-  initApp();
+  function handleGPS() {
+    if (!navigator.geolocation) {
+      showStatus('此裝置不支援 GPS 定位。', 'error');
+      return;
+    }
+    showStatus('正在取得手機 GPS 座標...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        hideStatus();
+        searchNearby(latitude, longitude, `GPS 定位 (±${Math.round(accuracy)}m)`);
+      },
+      (err) => {
+        const mapErr = {
+          1: '未允許定位權限，請至瀏覽器設定開啟位置權限。',
+          2: '無法取得 GPS 訊號，請移至空曠處重試。',
+          3: 'GPS 定位逾時，請再試一次。'
+        };
+        showStatus(mapErr[err.code] || 'GPS 定位失敗。', 'error');
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+    );
+  }
+
+  function addrUrl(dist) { return `./data/addr/${encodeURIComponent(dist)}.json`; }
+
+  function formatKeyLabel(key) {
+    const [road, lane, alley, num] = key.split('|');
+    return `${road}${lane && lane !== '0巷' ? lane : ''}${alley && alley !== '0弄' ? alley : ''}${num || ''}`;
+  }
+
+  // 同時相容緊湊陣列 [[路巷弄號, lat, lng], ...] 與物件 {"路|巷|弄|號": [lat, lng, li]}
+  async function loadDistrictIndex(dist) {
+    if (addrIndexMemory.has(dist)) return addrIndexMemory.get(dist);
+    const res = await fetch(addrUrl(dist));
+    if (!res.ok) throw new Error(`無法讀取 ${dist} 門牌資料`);
+    const rawData = await res.json();
+    const indexed = [];
+
+    if (Array.isArray(rawData)) {
+      for (const row of rawData) {
+        if (!Array.isArray(row) || row.length < 3) continue;
+        const label = String(row[0] || '');
+        const lat = Number(row[1]);
+        const lng = Number(row[2]);
+        if (!label || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+        const m = label.match(/^(.*?)(?:(\d+巷))?(?:(\d+弄))?(\d+號?.*)?$/);
+        const roadPart = m ? (m[1] || label) : label;
+        const lane = (m && m[2]) || '0巷';
+        const alley = (m && m[3]) || '0弄';
+        const numPart = (m && m[4]) || '';
+
+        const baseKeys = buildSearchKeys(dist + label);
+        indexed.push({
+          key: `${roadPart}|${lane}|${alley}|${numPart}`,
+          label,
+          li: '',
+          lat,
+          lng,
+          roadFuzzy: buildSearchKeys(roadPart).compactKey,
+          lane,
+          alley,
+          baseNum: parseInt(numPart, 10),
+          isFloor: /[樓層室]/.test(numPart),
+          fullKey: baseKeys.fullKey,
+          compactKey: baseKeys.compactKey,
+          liCompactKey: baseKeys.compactKey
+        });
+      }
+    } else if (rawData && typeof rawData === 'object') {
+      for (const [key, val] of Object.entries(rawData)) {
+        const [lat, lng, li = ''] = val;
+        const parts = key.split('|');
+        const numPart = parts[3] || '';
+        const label = formatKeyLabel(key);
+        const baseKeys = buildSearchKeys(dist + label);
+        const liKeys = li ? buildSearchKeys(dist + li + label) : baseKeys;
+
+        indexed.push({
+          key,
+          label,
+          li,
+          lat,
+          lng,
+          roadFuzzy: buildSearchKeys(parts[0] || '').compactKey,
+          lane: parts[1] || '0巷',
+          alley: parts[2] || '0弄',
+          baseNum: parseInt(numPart, 10),
+          isFloor: /[樓層室]/.test(numPart),
+          fullKey: baseKeys.fullKey,
+          compactKey: baseKeys.compactKey,
+          liCompactKey: liKeys.compactKey
+        });
+      }
+    }
+
+    addrIndexMemory.set(dist, indexed);
+    return indexed;
+  }
+
+  async function handleAddressSearch() {
+    const raw = addrInput.value.trim();
+    addrCandidates.innerHTML = '';
+    if (!raw) { showStatus('請輸入路名與門牌號碼。', 'warn'); return; }
+
+    const detected = detectDistrict(raw);
+    if (detected && districtSelect.value !== detected) {
+      districtSelect.value = detected;
+      localStorage.setItem(lastDistrictKey(), detected);
+    }
+    const dist = districtSelect.value;
+
+    showStatus(`正在查詢 ${dist} 門牌資料...`);
+    let indexedList;
+    try {
+      indexedList = await loadDistrictIndex(dist);
+    } catch (_) {
+      showStatus(`無法取得 ${dist} 門牌資料，請確認檔案已部署或網路連線。`, 'error');
+      return;
+    }
+
+    const correctedRaw = correctAddress(raw).replace(/^(?:台|臺)(?:北|中|南|東)市/, '');
+    const queryWithDist = correctedRaw.startsWith(dist) ? correctedRaw : dist + correctedRaw;
+    const qKeys = buildSearchKeys(queryWithDist);
+    const wasTypoFixed = correctedRaw !== toHalfWidth(raw).replace(/\s+/g, '').replace(/^(?:台|臺)(?:北|中|南|東)市/, '');
+    const fixHint = wasTypoFixed ? `（已自動修正為：${correctedRaw}）` : '';
+
+    const scored = [];
+    for (const entry of indexedList) {
+      let score = 0;
+      if (entry.fullKey === qKeys.fullKey) {
+        score = 100;
+      } else if (entry.compactKey === qKeys.compactKey || entry.liCompactKey === qKeys.compactKey) {
+        score = 90;
+      } else if (entry.compactKey.includes(qKeys.compactKey) || entry.liCompactKey.includes(qKeys.compactKey)) {
+        score = 70;
+      } else {
+        continue;
+      }
+      if (!entry.isFloor) score += 5;
+      scored.push({ score, entry });
+    }
+
+    if (scored.length > 0) {
+      scored.sort((a, b) => b.score - a.score);
+      const topScore = scored[0].score;
+
+      if (topScore >= 90) {
+        const best = scored[0].entry;
+        if (wasTypoFixed) showStatus(`已自動修正查詢詞為「${correctedRaw}」並完成定位。`);
+        else hideStatus();
+        searchNearby(best.lat, best.lng, `${dist}${best.label}${best.li ? ` (${best.li})` : ''}`);
+        return;
+      }
+
+      const nonFloor = scored.filter((s) => !s.entry.isFloor);
+      const topList = (nonFloor.length > 0 ? nonFloor : scored).slice(0, 25);
+      showStatus(`找到 ${scored.length} 筆相關門牌${fixHint}，請點選下方門牌定位：`);
+      renderCandidates(topList.map((s) => s.entry), dist);
+      return;
+    }
+
+    const stripped = qKeys.compactKey.startsWith(dist) ? qKeys.compactKey.slice(dist.length) : qKeys.compactKey;
+    const m = stripped.match(/^(.+?)(?:(\d+)巷)?(?:(\d+)弄)?(\d+)(?:之\d+)?號?$/);
+    if (m) {
+      const roadQ = m[1];
+      const laneQ = m[2] ? `${m[2]}巷` : null;
+      const alleyQ = m[3] ? `${m[3]}弄` : null;
+      const targetNum = parseInt(m[4], 10);
+
+      let pool = indexedList.filter((e) => !e.isFloor && (e.roadFuzzy === roadQ || e.roadFuzzy.includes(roadQ)));
+      if (laneQ) {
+        const sameLane = pool.filter((e) => e.lane === laneQ);
+        if (sameLane.length > 0) pool = sameLane;
+      }
+      if (alleyQ) {
+        const sameAlley = pool.filter((e) => e.alley === alleyQ);
+        if (sameAlley.length > 0) pool = sameAlley;
+      }
+
+      let bestEntry = null, bestDiff = Infinity;
+      for (const e of pool) {
+        if (!Number.isNaN(e.baseNum)) {
+          const diff = Math.abs(e.baseNum - targetNum);
+          if (diff < bestDiff) { bestDiff = diff; bestEntry = e; }
+        }
+      }
+
+      if (bestEntry) {
+        showStatus(`未找到精確門牌${fixHint}，已自動定位至同路最接近門牌：${dist}${bestEntry.label}`, 'warn');
+        searchNearby(bestEntry.lat, bestEntry.lng, `${dist}${bestEntry.label}${bestEntry.li ? ` (${bestEntry.li})` : ''}`);
+        return;
+      }
+    }
+
+    showStatus(`在 ${dist} 找不到「${raw}」相關門牌${fixHint}，請確認路名或行政區。`, 'error');
+  }
+
+  function renderCandidates(entries, dist) {
+    addrCandidates.innerHTML = entries.map((e, idx) => `
+      <button class="cand-item" type="button" data-idx="${idx}">
+        <span>${escapeHtml(e.label)}</span>
+        <span class="li">${escapeHtml(e.li)}</span>
+      </button>`).join('');
+
+    addrCandidates.querySelectorAll('.cand-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const e = entries[Number(btn.dataset.idx)];
+        addrCandidates.innerHTML = '';
+        hideStatus();
+        searchNearby(e.lat, e.lng, `${dist}${e.label}${e.li ? ` (${e.li})` : ''}`);
+      });
+    });
+  }
+
+  function handleCoordSearch() {
+    const raw = coordInput.value.trim();
+    if (!raw) { showStatus('請貼上經緯度座標。', 'warn'); return; }
+    const nums = raw.match(/-?\d{1,3}\.\d+/g);
+    if (!nums || nums.length < 2) {
+      showStatus('無法解析座標，請輸入如 25.0330, 121.5170 的格式。', 'error');
+      return;
+    }
+    let lat = parseFloat(nums[0]), lng = parseFloat(nums[1]);
+    if (lat > 100 && lng < 50) [lat, lng] = [lng, lat];
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      showStatus('座標數值超出合理範圍。', 'error');
+      return;
+    }
+    hideStatus();
+    searchNearby(lat, lng, `座標 (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
+  }
+
+  function haversineM(lat1, lng1, lat2, lng2) {
+    const R = 6371000, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function getCompass(lat1, lng1, lat2, lng2) {
+    const rad = Math.PI / 180, dLng = (lng2 - lng1) * rad;
+    const y = Math.sin(dLng) * Math.cos(lat2 * rad);
+    const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) - Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos(dLng);
+    return COMPASS_8[Math.round(((Math.atan2(y, x) * 180 / Math.PI + 360) % 360) / 45) % 8];
+  }
+
+  function renderMap(centerLat, centerLng, label, items) {
+    mapWrap.classList.add('show');
+    initMap();
+    if (!map) return;
+
+    mapLayerGroup.clearLayers();
+    hydrantMarkers = [];
+
+    L.circle([centerLat, centerLng], {
+      radius: SEARCH_RADIUS_M,
+      color: '#38bdf8', weight: 1.5, dashArray: '6, 6',
+      fillColor: '#38bdf8', fillOpacity: 0.06
+    }).addTo(mapLayerGroup);
+
+    const centerIcon = L.divIcon({ className: '', html: '<div class="center-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+    L.marker([centerLat, centerLng], { icon: centerIcon, zIndexOffset: 500 })
+      .bindPopup(`<div class="popup-box"><strong>查詢點</strong><div class="popup-meta">${escapeHtml(label)}</div></div>`)
+      .addTo(mapLayerGroup);
+
+    const bounds = L.latLngBounds([[centerLat, centerLng]]);
+
+    items.forEach((item, idx) => {
+      const t = HYDRANT_TYPES[String(item.typeCode)] || { label: `型式 ${item.typeCode}`, pin: 'pin-above' };
+      const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=driving`;
+      const panoUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${item.lat},${item.lng}`;
+
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="h-pin ${t.pin}">${idx + 1}</div>`,
+        iconSize: [26, 26], iconAnchor: [13, 13]
+      });
+
+      const marker = L.marker([item.lat, item.lng], { icon })
+        .bindPopup(`
+          <div class="popup-box">
+            <strong>#${idx + 1} ${escapeHtml(t.label)}</strong>
+            <div class="popup-meta">${escapeHtml(item.road)}<br>${Math.round(item.dist)}m（${item.compass.arrow} ${item.compass.name}）</div>
+            <div class="popup-btns">
+              <a class="nav" href="${navUrl}" target="_blank" rel="noopener">導航前往</a>
+              <a class="pano" href="${panoUrl}" target="_blank" rel="noopener">360° 街景</a>
+            </div>
+          </div>
+        `)
+        .addTo(mapLayerGroup);
+
+      hydrantMarkers.push(marker);
+      bounds.extend([item.lat, item.lng]);
+    });
+
+    setTimeout(() => {
+      map.invalidateSize();
+      if (items.length > 0) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 });
+      else map.setView([centerLat, centerLng], 16);
+    }, 80);
+  }
+
+  function searchNearby(lat, lng, label) {
+    if (!hydrants.length) {
+      showStatus('消防栓資料庫尚未載入完成，請稍候重試。', 'error');
+      return;
+    }
+
+    syncGlobalQueryCount(true);
+
+    const latMargin = 0.006, lngMargin = 0.0065, found = [];
+    for (let i = 0; i < hydrants.length; i++) {
+      const h = hydrants[i];
+      if (Math.abs(h[1] - lat) > latMargin || Math.abs(h[2] - lng) > lngMargin) continue;
+      const dist = haversineM(lat, lng, h[1], h[2]);
+      if (dist <= SEARCH_RADIUS_M) {
+        const cleanId = (h[0] && h[0] !== 'nan') ? String(h[0]) : '未登載';
+        found.push({
+          id: cleanId,
+          lat: h[1],
+          lng: h[2],
+          typeCode: h[3],
+          road: h[4] || `消防栓編號 ${cleanId}`,
+          dist,
+          compass: getCompass(lat, lng, h[1], h[2])
+        });
+      }
+    }
+
+    found.sort((a, b) => a.dist - b.dist);
+    const top = found.slice(0, MAX_RESULTS);
+
+    renderMap(lat, lng, label, top);
+
+    resultHeader.style.display = 'flex';
+    resultTitle.textContent = label;
+    resultMeta.textContent = `500m 內共 ${found.length} 支（顯示 ${top.length} 支）`;
+
+    if (top.length === 0) {
+      hydrantList.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">方圓 ${SEARCH_RADIUS_M} 公尺內查無消防栓資料。</div>`;
+      return;
+    }
+
+    hydrantList.innerHTML = top.map((item, idx) => {
+      const t = HYDRANT_TYPES[String(item.typeCode)] || { label: `型式代碼 ${item.typeCode}`, cls: 'type-above' };
+      const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=driving`;
+      const panoUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${item.lat},${item.lng}`;
+
+      return `
+        <article class="hydrant-card" data-idx="${idx}">
+          <div class="h-top">
+            <div class="h-left">
+              <div class="h-badges">
+                <span class="rank">#${idx + 1}</span>
+                <span class="type-badge ${t.cls}">${escapeHtml(t.label)}</span>
+              </div>
+              <div class="h-road">${escapeHtml(item.road)}</div>
+              <div class="h-id">座標：${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}</div>
+            </div>
+            <div class="h-right">
+              <div class="h-dist">${Math.round(item.dist)}<small>m</small></div>
+              <div class="h-dir">${item.compass.arrow} ${item.compass.name}</div>
+            </div>
+          </div>
+          <div class="h-actions">
+            <a class="act-btn act-nav" href="${navUrl}" target="_blank" rel="noopener">導航前往</a>
+            <a class="act-btn act-pano" href="${panoUrl}" target="_blank" rel="noopener">360° 街景</a>
+          </div>
+        </article>`;
+    }).join('');
+
+    hydrantList.querySelectorAll('.hydrant-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const idx = Number(card.dataset.idx);
+        const marker = hydrantMarkers[idx];
+        if (marker && map) {
+          mapWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          map.setView(marker.getLatLng(), 18, { animate: true });
+          marker.openPopup();
+        }
+      });
+    });
+  }
+
+  async function getCachedDistrictSet() {
+    const set = new Set();
+    if (!('caches' in window)) return set;
+    const cache = await caches.open(ADDR_CACHE);
+    const keys = await cache.keys();
+    for (const req of keys) {
+      const decoded = decodeURIComponent(req.url);
+      for (const d of (CONFIG.districts || [])) {
+        if (decoded.endsWith(`/data/addr/${d}.json`)) set.add(d);
+      }
+    }
+    return set;
+  }
+
+  async function openPackModal() {
+    packModal.classList.add('open');
+    await renderDistGrid();
+  }
+
+  async function renderDistGrid() {
+    const cachedSet = await getCachedDistrictSet();
+    const list = CONFIG.districts || [];
+    distGrid.innerHTML = list.map((d) => {
+      const ok = cachedSet.has(d);
+      return `<button class="dist-chip${ok ? ' cached' : ''}" type="button" data-dist="${escapeHtml(d)}">
+        <span>${escapeHtml(d)}</span>
+        <small>${ok ? '已快取' : '點擊下載'}</small>
+      </button>`;
+    }).join('');
+
+    distGrid.querySelectorAll('.dist-chip').forEach((btn) => {
+      btn.addEventListener('click', () => toggleDistrictCache(btn.dataset.dist, btn));
+    });
+  }
+
+  async function toggleDistrictCache(dist, btn) {
+    if (!('caches' in window)) return;
+    const cache = await caches.open(ADDR_CACHE);
+    const url = addrUrl(dist);
+    if (btn.classList.contains('cached')) {
+      await cache.delete(url);
+      addrIndexMemory.delete(dist);
+      await renderDistGrid();
+      return;
+    }
+    btn.querySelector('small').textContent = '下載中...';
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error();
+      await cache.put(url, res);
+      await renderDistGrid();
+    } catch (_) {
+      btn.querySelector('small').textContent = '失敗';
+    }
+  }
+
+  async function downloadAllDistricts() {
+    if (!('caches' in window)) return;
+    const list = CONFIG.districts || [];
+    const wrap = $('packProgress'), text = $('packProgressText'), fill = $('packProgressFill');
+    wrap.style.display = 'flex';
+    const cache = await caches.open(ADDR_CACHE);
+    const cachedSet = await getCachedDistrictSet();
+    let done = 0, fail = 0;
+
+    for (const dist of list) {
+      if (!cachedSet.has(dist)) {
+        text.textContent = `正在下載 ${dist} (${done + 1}/${list.length})...`;
+        try {
+          const url = addrUrl(dist);
+          const res = await fetch(url);
+          if (res.ok) await cache.put(url, res);
+          else fail++;
+        } catch (_) { fail++; }
+      }
+      done++;
+      fill.style.width = `${Math.round((done / list.length) * 100)}%`;
+    }
+    text.textContent = fail === 0 ? `全部 ${list.length} 區門牌下載完成！` : `下載完成（${fail} 區失敗）。`;
+    await renderDistGrid();
+  }
+
+  init();
 })();
 </script>
 </body>
