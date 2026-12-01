@@ -9,12 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="水源查詢" />
   <title>水源查詢系統</title>
 
-  <!-- 桌面 App 圖示（Android 與 iPhone） -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
 
-  <!-- Leaflet 街道地圖套件 -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -139,7 +137,6 @@
     .status-bar.error { border-left-color: var(--primary); color: #fecaca; }
     .status-bar.warn { border-left-color: var(--amber); color: #fde68a; }
 
-    /* 地圖區塊 */
     .map-wrap { display: none; flex-direction: column; gap: 8px; }
     .map-wrap.show { display: flex; }
     #map {
@@ -165,7 +162,7 @@
       border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
     }
 
-    .popup-box { font-family: inherit; min-width: 190px; color: #0f172a; }
+    .popup-box { font-family: inherit; min-width: 196px; color: #0f172a; }
     .popup-box strong { font-size: 0.95rem; }
     .popup-meta { font-size: 0.82rem; color: #475569; margin: 4px 0 8px; }
     .popup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -176,7 +173,6 @@
     .popup-btns a.nav { background: #1d4ed8; }
     .popup-btns a.pano { background: #334155; }
 
-    /* 清單 */
     .result-header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; gap: 8px; }
     .result-title { font-size: 0.98rem; font-weight: 800; color: var(--accent); }
     .result-meta { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
@@ -216,7 +212,6 @@
     .act-nav { background: #1d4ed8; color: #fff; }
     .act-pano { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
-    /* 彈窗 */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
       z-index: 2000; display: none; align-items: flex-end; justify-content: center;
@@ -327,7 +322,7 @@
     <div id="panel-addr" class="panel active">
       <div class="row">
         <select id="districtSelect" aria-label="選擇行政區" style="flex: 0 0 38%;"></select>
-        <input id="addrInput" type="text" placeholder="輸入路街巷弄與門牌號碼，例：文化路一段120號" autocomplete="off" />
+        <input id="addrInput" type="text" placeholder="輸入路街巷弄與門牌號碼，例：北新路三段200號" autocomplete="off" />
       </div>
       <button id="addrSearchBtn" class="btn-search" type="button">查詢門牌周邊水源</button>
       <div class="hint">支援自動辨識行政區、語音/常見錯字自動修正與國字數字轉換。</div>
@@ -335,7 +330,7 @@
     </div>
 
     <div id="panel-coord" class="panel">
-      <input id="coordInput" type="text" placeholder="貼上座標，例：25.0330, 121.5170" autocomplete="off" />
+      <input id="coordInput" type="text" placeholder="貼上座標，例：24.9750, 121.5430" autocomplete="off" />
       <button id="coordSearchBtn" class="btn-search" type="button">查詢座標周邊水源</button>
       <div class="hint">支援「緯度, 經度」、空白分隔或含座標的 Google Maps 連結。</div>
     </div>
@@ -343,7 +338,6 @@
 
   <div id="statusBar" class="status-bar"></div>
 
-  <!-- 內嵌街道地圖 -->
   <section id="mapWrap" class="map-wrap">
     <div id="map"></div>
     <div class="map-legend">
@@ -371,12 +365,11 @@
   <button id="openGuideBtn" class="link-btn" type="button">使用說明</button>
 </footer>
 
-<!-- 首次開啟引導視窗 -->
 <div id="guideModal" class="modal-backdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="首次使用快速設定">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="使用說明與快速設定">
     <div class="modal-head">
-      <h2>首次使用快速設定（3 步驟）</h2>
-      <button id="closeGuideBtn" class="btn-close" type="button">略過</button>
+      <h2>使用說明與快速設定</h2>
+      <button id="closeGuideBtn" class="btn-close" type="button">關閉</button>
     </div>
     <div class="modal-body">
       <div class="guide-banner">
@@ -408,12 +401,20 @@
         <button id="guidePackBtn" class="guide-action" type="button">前往下載轄區門牌包</button>
       </div>
 
+      <div class="guide-step">
+        <div class="guide-step-title"><span class="guide-num">4</span>查詢、導航與 360° 街景操作</div>
+        <ul>
+          <li><strong>查詢上限</strong>：每次查詢顯示方圓 500m 內最近最多 <strong>13 支</strong>消防栓。</li>
+          <li><strong>導航與街景</strong>：點選每張卡片下方或地圖彈窗的「<strong>導航前往</strong>」與「<strong>360° 街景</strong>」，即可直接開啟 Google 地圖路線或街景畫面。</li>
+          <li><strong>地圖連動與底圖</strong>：點選下方消防栓卡片會自動放大並置中該標記；地圖右上角可切換「臺灣通用地圖」、「OpenStreetMap」與「衛星影像」。</li>
+        </ul>
+      </div>
+
       <button id="guideDoneBtn" class="btn-guide-done" type="button">開始使用（之後不再自動顯示）</button>
     </div>
   </div>
 </div>
 
-<!-- 轄區門牌包彈窗 -->
 <div id="packModal" class="modal-backdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-label="轄區門牌包管理">
     <div class="modal-head">
@@ -439,8 +440,8 @@
 (() => {
   'use strict';
 
-  const CORE_CACHE = 'hydrant-map-core-v6';
-  const ADDR_CACHE = 'hydrant-addr-v2';
+  const CORE_CACHE = 'hydrant-map-core-v7';
+  const ADDR_CACHE = 'hydrant-addr-v3';
   const GUIDE_KEY = 'hydrantGuideSeen_v1';
   const DEFAULT_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec';
   const SEARCH_RADIUS_M = 500;
@@ -584,6 +585,14 @@
     }[c]));
   }
 
+  function buildNavUrl(lat, lng) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+  }
+
+  function buildPanoUrl(lat, lng) {
+    return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
+  }
+
   async function init() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -697,7 +706,7 @@
       { attribution: '© 國土測繪中心正射影像', maxZoom: 19 }
     );
 
-    map = L.map('map', { center, zoom: 16, layers: [nlscEmap] });
+    map = L.map('map', { center, zoom: 16, preferCanvas: true, layers: [nlscEmap] });
     L.control.layers(
       { '臺灣通用地圖': nlscEmap, 'OpenStreetMap': osmFallback, '衛星影像': nlscPhoto },
       null,
@@ -842,7 +851,6 @@
     return `${road}${lane && lane !== '0巷' ? lane : ''}${alley && alley !== '0弄' ? alley : ''}${num || ''}`;
   }
 
-  // 同時相容緊湊陣列 [[路巷弄號, lat, lng], ...] 與物件 {"路|巷|弄|號": [lat, lng, li]}
   async function loadDistrictIndex(dist) {
     if (addrIndexMemory.has(dist)) return addrIndexMemory.get(dist);
     const res = await fetch(addrUrl(dist));
@@ -1082,8 +1090,8 @@
 
     items.forEach((item, idx) => {
       const t = HYDRANT_TYPES[String(item.typeCode)] || { label: `型式 ${item.typeCode}`, pin: 'pin-above' };
-      const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=driving`;
-      const panoUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${item.lat},${item.lng}`;
+      const navUrl = buildNavUrl(item.lat, item.lng);
+      const panoUrl = buildPanoUrl(item.lat, item.lng);
 
       const icon = L.divIcon({
         className: '',
@@ -1158,8 +1166,8 @@
 
     hydrantList.innerHTML = top.map((item, idx) => {
       const t = HYDRANT_TYPES[String(item.typeCode)] || { label: `型式代碼 ${item.typeCode}`, cls: 'type-above' };
-      const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=driving`;
-      const panoUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${item.lat},${item.lng}`;
+      const navUrl = buildNavUrl(item.lat, item.lng);
+      const panoUrl = buildPanoUrl(item.lat, item.lng);
 
       return `
         <article class="hydrant-card" data-idx="${idx}">
