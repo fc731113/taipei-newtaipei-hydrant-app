@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0b0f19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="水源查詢" />
-  <title>水源查詢系統</title>
+  <meta name="apple-mobile-web-app-title" content="雙北水源查詢" />
+  <title>雙北水源查詢</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
@@ -293,7 +293,7 @@
   <div class="brand">
     <img class="unit-logo" src="./assets/unit-logo.png" alt="單位圖示" onerror="this.style.display='none'" />
     <div class="brand-text">
-      <span id="brandTitle" class="brand-title">水源查詢系統</span>
+      <span id="brandTitle" class="brand-title">雙北水源查詢</span>
       <span id="brandSub" class="brand-sub">消防栓極速定位系統</span>
     </div>
   </div>
@@ -375,7 +375,7 @@
       <div class="guide-banner">
         <img src="./assets/unit-logo.png" alt="單位圖示" onerror="this.style.display='none'" />
         <div>
-          <div id="guideTitle" style="font-weight:800;font-size:0.98rem;">水源查詢系統</div>
+          <div id="guideTitle" style="font-weight:800;font-size:0.98rem;">雙北水源查詢</div>
           <div style="font-size:0.8rem;color:var(--muted);">系統設計 BY 保舜</div>
         </div>
       </div>
@@ -440,7 +440,7 @@
 (() => {
   'use strict';
 
-  const CORE_CACHE = 'hydrant-map-core-v7';
+  const CORE_CACHE = 'hydrant-map-core-v8';
   const ADDR_CACHE = 'hydrant-addr-v3';
   const GUIDE_KEY = 'hydrantGuideSeen_v1';
   const DEFAULT_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec';
@@ -620,10 +620,10 @@
   }
 
   function applyConfigToUI() {
-    document.title = CONFIG.title || '水源查詢系統';
-    $('brandTitle').textContent = CONFIG.title || '水源查詢系統';
+    document.title = CONFIG.title || '雙北水源查詢';
+    $('brandTitle').textContent = CONFIG.title || '雙北水源查詢';
     $('brandSub').textContent = CONFIG.subtitle || '消防栓極速定位系統';
-    $('guideTitle').textContent = CONFIG.title || '水源查詢系統';
+    $('guideTitle').textContent = CONFIG.title || '雙北水源查詢';
     $('packModalTitle').textContent = `轄區門牌包（${CONFIG.city || ''} ${CONFIG.districts.length} 區）`;
     $('downloadAllBtn').textContent = `下載全部 ${CONFIG.districts.length} 區`;
 
