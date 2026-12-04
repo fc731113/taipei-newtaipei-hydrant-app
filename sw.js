@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v2.0.1";
+const CACHE_VERSION = "v2.0.2";
 const STATIC_CACHE = `water-static-${CACHE_VERSION}`;
 const DATA_CACHE = `water-data-${CACHE_VERSION}`;
 const TILE_CACHE = `water-tiles-${CACHE_VERSION}`;
@@ -55,18 +55,38 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. 消防栓主檔與 ./data/addr/ 分區門牌：Stale-While-Revalidate
-  if (url.pathname.includes("/data/")) {
+  // 3a. 行政區門牌檔（/data/addr/）：Cache-First（查過即存，離線可用）
+  if (url.pathname.includes("/data/addr/")) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
-        const networkPromise = fetch(req)
-          .then((res) => {
-            if (res.ok) cache.put(req, res.clone());
-            return res;
-          })
-          .catch(() => null);
-        return cached || networkPromise || new Response("[]", { headers: { "Content-Type": "application/json; charset=utf-8" } });
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        } catch (_) {
+          return new Response("[]", { headers: { "Content-Type": "application/json; charset=utf-8" } });
+        }
+      })
+    );
+    return;
+  }
+
+  // 3b. 消防栓主檔與其他 /data/ 水源資料：Network-First（抓到新版順便更新快取，離線/失敗退回快取）
+  if (url.pathname.includes("/data/")) {
+    event.respondWith(
+      caches.open(DATA_CACHE).then(async (cache) => {
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) {
+            cache.put(req, res.clone());
+          }
+          return res;
+        } catch (_) {
+          const cached = await cache.match(req);
+          return cached || new Response("[]", { headers: { "Content-Type": "application/json; charset=utf-8" } });
+        }
       })
     );
     return;
