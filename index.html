@@ -279,7 +279,13 @@
     footer {
       text-align: center; padding: 16px 14px 26px; font-size: 0.82rem; color: var(--muted);
       border-top: 1px solid var(--border); margin-top: 16px;
-      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px;
+    }
+    .footer-row {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px;
+    }
+    .footer-meta {
+      font-size: 0.76rem; color: var(--muted); opacity: 0.88;
     }
     .link-btn {
       background: none; border: none; color: var(--accent);
@@ -358,11 +364,14 @@
 </main>
 
 <footer>
-  <span>系統設計 BY 保舜</span>
-  <span>|</span>
-  <span>全體累計查詢：<strong id="globalQueryCount">--</strong> 次</span>
-  <span>|</span>
-  <button id="openGuideBtn" class="link-btn" type="button">使用說明</button>
+  <div class="footer-row">
+    <span>系統設計 BY 臺南消防 保舜</span>
+    <span>|</span>
+    <span>全體累計查詢：<strong id="globalQueryCount">--</strong> 次</span>
+    <span>|</span>
+    <button id="openGuideBtn" class="link-btn" type="button">使用說明</button>
+  </div>
+  <div id="appMetaInfo" class="footer-meta">版本：v2.1.0 ｜ 資料更新：讀取中...</div>
 </footer>
 
 <div id="guideModal" class="modal-backdrop">
@@ -376,7 +385,7 @@
         <img src="./assets/unit-logo.png" alt="單位圖示" onerror="this.style.display='none'" />
         <div>
           <div id="guideTitle" style="font-weight:800;font-size:0.98rem;">雙北水源查詢</div>
-          <div style="font-size:0.8rem;color:var(--muted);">系統設計 BY 保舜</div>
+          <div style="font-size:0.8rem;color:var(--muted);">系統設計 BY 臺南消防 保舜</div>
         </div>
       </div>
 
@@ -440,6 +449,7 @@
 (() => {
   'use strict';
 
+  const APP_VERSION = 'v2.1.0';
   const CORE_CACHE = 'hydrant-map-core-v8';
   const ADDR_CACHE = 'hydrant-addr-v3';
   const GUIDE_KEY = 'hydrantGuideSeen_v1';
@@ -475,6 +485,8 @@
     city: '雙北',
     title: '雙北水源查詢',
     subtitle: '消防栓極速定位系統',
+    version: APP_VERSION,
+    updatedAt: '',
     defaultCenter: [25.033, 121.517],
     defaultDistrict: '板橋區',
     districts: [],
@@ -564,6 +576,7 @@
   const $ = (id) => document.getElementById(id);
   const dbCount = $('dbCount');
   const globalQueryCountEl = $('globalQueryCount');
+  const appMetaInfoEl = $('appMetaInfo');
   const statusBar = $('statusBar');
   const mapWrap = $('mapWrap');
   const resultHeader = $('resultHeader');
@@ -583,6 +596,33 @@
     return String(str ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
+  }
+
+  function formatDateTime(dateObj) {
+    if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${dateObj.getFullYear()}/${pad(dateObj.getMonth() + 1)}/${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+  }
+
+  async function renderAppMeta(lastModifiedHeader = '') {
+    if (!appMetaInfoEl) return;
+    const version = CONFIG.version || APP_VERSION;
+    let updatedStr = CONFIG.updatedAt ? String(CONFIG.updatedAt) : '';
+
+    if (!updatedStr && lastModifiedHeader) {
+      updatedStr = formatDateTime(new Date(lastModifiedHeader));
+    }
+    if (!updatedStr) {
+      try {
+        const res = await fetch('./data/hydrants.json', { method: 'HEAD', cache: 'no-cache' });
+        const lm = res.headers.get('Last-Modified');
+        if (lm) updatedStr = formatDateTime(new Date(lm));
+      } catch (_) {}
+    }
+
+    appMetaInfoEl.textContent = updatedStr
+      ? `版本：${version} ｜ 資料更新：${updatedStr}`
+      : `版本：${version}`;
   }
 
   function buildNavUrl(lat, lng) {
@@ -609,6 +649,7 @@
     applyConfigToUI();
     initInstallPrompt();
     bindEvents();
+    renderAppMeta();
     loadHydrants(false);
 
     renderGlobalQueryCount(getCachedGlobalCount());
@@ -811,6 +852,7 @@
         res = await fetch(url);
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      renderAppMeta(res.headers.get('Last-Modified') || '');
       hydrants = await res.json();
       dbCount.textContent = `${hydrants.length.toLocaleString()} 支`;
       if (forceNetwork) showStatus(`已更新消防栓圖資，共 ${hydrants.length.toLocaleString()} 支。`);
