@@ -336,9 +336,9 @@
     </div>
 
     <div id="panel-coord" class="panel">
-      <input id="coordInput" type="text" placeholder="貼上座標，例：24.9750, 121.5430" autocomplete="off" />
+      <input id="coordInput" type="text" placeholder="貼上「緯度, 經度」或 Google 地圖長按插針座標／分享連結" autocomplete="off" />
       <button id="coordSearchBtn" class="btn-search" type="button">查詢座標周邊水源</button>
-      <div class="hint">支援「緯度, 經度」、空白分隔或含座標的 Google Maps 連結。</div>
+      <div class="hint">支援「緯度, 經度」、空白分隔或含座標的 Google 地圖連結；純店家連結若無座標請改用長按插針。</div>
     </div>
   </section>
 
@@ -468,7 +468,7 @@
   'use strict';
 
   const APP_VERSION = 'v2.1.0';
-  const CORE_CACHE = 'hydrant-map-core-v10';
+  const CORE_CACHE = 'hydrant-map-core-v12';
   const ADDR_CACHE = 'hydrant-addr-v3';
   const GUIDE_KEY = 'hydrantGuideSeen_v1';
   const DEFAULT_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec';
@@ -1144,18 +1144,48 @@
 
   function handleCoordSearch() {
     const raw = coordInput.value.trim();
-    if (!raw) { showStatus('請貼上經緯度座標。', 'warn'); return; }
-    const nums = raw.match(/-?\d{1,3}\.\d+/g);
-    if (!nums || nums.length < 2) {
-      showStatus('無法解析座標，請輸入如 25.0330, 121.5170 的格式。', 'error');
+    if (!raw) { showStatus('請輸入「緯度, 經度」或貼上 Google 地圖長按插針座標／連結。', 'warn'); return; }
+
+    let lat = null, lng = null;
+
+    // 優先擷取 Google 地圖常見座標片段（!3d緯度!4d經度、@緯度,經度、q=緯度,經度）
+    const d3d4 = raw.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/);
+    const atMatch = raw.match(/@(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/);
+    const qMatch = raw.match(/[?&](?:q|ll|query)=(-?\d{1,3}(?:\.\d+)?)[,%2C\s]+(-?\d{1,3}(?:\.\d+)?)/i);
+
+    if (d3d4) {
+      lat = parseFloat(d3d4[1]);
+      lng = parseFloat(d3d4[2]);
+    } else if (atMatch) {
+      lat = parseFloat(atMatch[1]);
+      lng = parseFloat(atMatch[2]);
+    } else if (qMatch) {
+      lat = parseFloat(qMatch[1]);
+      lng = parseFloat(qMatch[2]);
+    } else {
+      // 一般「緯度, 經度」、空白分隔或純文字內嵌座標
+      const nums = raw.match(/-?\d{1,3}\.\d+/g);
+      if (nums && nums.length >= 2) {
+        lat = parseFloat(nums[0]);
+        lng = parseFloat(nums[1]);
+      }
+    }
+
+    if (lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) {
+      if (/https?:\/\//i.test(raw) || /goo\.gl\//i.test(raw)) {
+        showStatus('此連結未包含座標（可能為短網址或純店家名稱連結），請在 Google 地圖「長按插針」後複製座標或改輸入「緯度, 經度」。', 'warn');
+      } else {
+        showStatus('無法解析座標，請輸入如 24.9750, 121.5430 的格式，或改用 Google 地圖長按插針複製座標。', 'error');
+      }
       return;
     }
-    let lat = parseFloat(nums[0]), lng = parseFloat(nums[1]);
+
     if (lat > 100 && lng < 50) [lat, lng] = [lng, lat];
     if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      showStatus('座標數值超出合理範圍。', 'error');
+      showStatus('座標數值超出合理範圍，請確認緯度與經度是否正確。', 'error');
       return;
     }
+
     hideStatus();
     searchNearby(lat, lng, `座標 (${lat.toFixed(5)}, ${lng.toFixed(5)})`);
   }
