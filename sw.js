@@ -1,4 +1,4 @@
-const CORE_CACHE = 'hydrant-map-core-v9';
+const CORE_CACHE = 'hydrant-map-core-v10';
 const ADDR_CACHE = 'hydrant-addr-v3';
 
 const CORE_ASSETS = [
@@ -46,6 +46,26 @@ self.addEventListener('fetch', (event) => {
         const response = await fetch(event.request);
         if (response && response.ok) cache.put(event.request, response.clone());
         return response;
+      })
+    );
+    return;
+  }
+
+  // 消防栓主檔：掠過舊快取優先向網路抓最新（抓到更新快取，失敗/離線退回快取）
+  if (url.pathname.endsWith('/data/hydrants.json') || url.pathname.endsWith('hydrants.json')) {
+    event.respondWith(
+      caches.open(CORE_CACHE).then(async (cache) => {
+        try {
+          const response = await fetch(event.request, { cache: 'no-store' });
+          if (response && response.ok) {
+            await cache.put(event.request, response.clone());
+          }
+          return response;
+        } catch (err) {
+          const cached = await cache.match(event.request);
+          if (cached) return cached;
+          throw err;
+        }
       })
     );
     return;

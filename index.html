@@ -468,7 +468,7 @@
   'use strict';
 
   const APP_VERSION = 'v2.1.0';
-  const CORE_CACHE = 'hydrant-map-core-v9';
+  const CORE_CACHE = 'hydrant-map-core-v10';
   const ADDR_CACHE = 'hydrant-addr-v3';
   const GUIDE_KEY = 'hydrantGuideSeen_v1';
   const DEFAULT_COUNTER_URL = 'https://script.google.com/macros/s/AKfycbxKVrtzLM1rvpBSJMIniZWxivydTqd8aLaLf_iPQqoXkAdbPXXEA0ZWJYwP-f9IQFeSyw/exec';
@@ -476,12 +476,15 @@
   const MAX_RESULTS = 25;
 
   const HYDRANT_TYPES = {
-    '0': { label: '地上式(單口)', cls: 'type-above', pin: 'pin-above' },
-    '1': { label: '地上打倒安全式(單口)', cls: 'type-above', pin: 'pin-above' },
-    '2': { label: '地上式(雙口)', cls: 'type-above-dual', pin: 'pin-dual' },
-    '3': { label: '地上打倒安全式(雙口)', cls: 'type-above-dual', pin: 'pin-dual' },
-    '4': { label: '地下式(單口)', cls: 'type-under', pin: 'pin-under' },
-    '5': { label: '地下式(雙口)', cls: 'type-under', pin: 'pin-under' }
+    '地上單口': { label: '地上單口', cls: 'type-above', pin: 'pin-above' },
+    '地上雙口': { label: '地上雙口', cls: 'type-above-dual', pin: 'pin-dual' },
+    '地下式': { label: '地下式', cls: 'type-under', pin: 'pin-under' },
+    '0': { label: '地上單口', cls: 'type-above', pin: 'pin-above' },
+    '1': { label: '地上單口', cls: 'type-above', pin: 'pin-above' },
+    '2': { label: '地上雙口', cls: 'type-above-dual', pin: 'pin-dual' },
+    '3': { label: '地下式', cls: 'type-under', pin: 'pin-under' },
+    '4': { label: '地下式', cls: 'type-under', pin: 'pin-under' },
+    '5': { label: '地下式', cls: 'type-under', pin: 'pin-under' }
   };
 
   const COMPASS_8 = [
