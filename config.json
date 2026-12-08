@@ -2,8 +2,8 @@
   "city": "雙北",
   "title": "雙北水源查詢",
   "subtitle": "消防栓極速定位系統",
-  "version": "v2.2.0",
-  "updatedAt": "2026/12/08",
+  "version": "v2.1.0",
+  "updatedAt": "2026/12/07",
   "defaultCenter": [
     25.033,
     121.517
@@ -126,9 +126,5 @@
       "瑞芳鎮",
       "瑞芳區"
     ]
-  ],
-  "cityPrefixes": [
-    "臺北市",
-    "新北市"
   ]
 }
