@@ -1,14 +1,22 @@
 {
+  "cityCode": "tpnt",
   "city": "雙北",
   "title": "雙北水源查詢",
   "subtitle": "消防栓極速定位系統",
-  "version": "v2.2.0",
-  "updatedAt": "2026/12/08",
+  "version": "v3.1.0-std",
+  "updatedAt": "2026/12/09",
+  "cityPrefixes": [
+    "臺北市",
+    "台北市",
+    "新北市"
+  ],
   "defaultCenter": [
     25.033,
     121.517
   ],
   "defaultDistrict": "板橋區",
+  "searchRadiusMeters": 500,
+  "maxResults": 25,
   "districts": [
     "松山區",
     "信義區",
@@ -126,9 +134,5 @@
       "瑞芳鎮",
       "瑞芳區"
     ]
-  ],
-  "cityPrefixes": [
-    "臺北市",
-    "新北市"
   ]
 }
