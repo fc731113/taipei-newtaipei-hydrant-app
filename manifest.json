@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "雙北水源查詢",
-  "short_name": "雙北水源",
+  "name": "雙北消防栓查詢",
+  "short_name": "雙北消防栓",
   "description": "臺北市・新北市消防栓與門牌極速定位系統",
   "start_url": "./",
   "scope": "./",
